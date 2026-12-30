@@ -11,6 +11,7 @@
 - `docker build -t sieve:smoke .` and loopback container test passed. Health and examples loaded, POST /v1/examples/scraped_page/scan returned 403 and `/sieve logs -path /tmp/sieve.log -summary` showed exactly one blocked event.
 - Chrome scanned every example at each width against the embedded server. All 57 classifications matched the corpus, with 4 safe, 5 suspicious and 10 blocked at each width. Back navigation and retry after a simulated disconnect passed.
 - Cross-compiled the CLI for Darwin, Linux and Windows on amd64 and arm64 with CGO_ENABLED=0. Only the host binary was exercised natively. Browser checks used Chrome at 1440×900, 360×720 and 320×720.
+- Built the six release binaries with `-trimpath -ldflags="-s -w"` and verified all six entries using `shasum -a 256 -c checksums.txt`. The macOS arm64 CLI displayed the log subcommand options.
 - Anonymous HEAD https://github.com/rejisterjack/sieve returned HTTP 200. This verifies repository visibility only.
 - `curl -sS -D - -o /dev/null https://sieve.rejisterjack.com/ → HTTP 402, x-vercel-error DEPLOYMENT_DISABLED`
 
