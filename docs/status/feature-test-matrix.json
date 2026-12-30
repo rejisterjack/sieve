@@ -1,0 +1,156 @@
+[
+  {
+    "id": "sieve-001",
+    "feature": "Classify normalized inputs using built-in and custom rules",
+    "phase": "Core",
+    "source": "docs/status/project-status.json#/0",
+    "source_doc": "README.md § Library",
+    "tasks": [
+      "sieve-01"
+    ],
+    "implementation": [
+      "sieve.go",
+      "normalize.go"
+    ],
+    "verification": [
+      "normalize_test.go",
+      "corpus_test.go",
+      "sieve_test.go"
+    ],
+    "status": "local_evidence"
+  },
+  {
+    "id": "sieve-002",
+    "feature": "Reject invalid rule and threshold configuration",
+    "phase": "Core",
+    "source": "docs/status/project-status.json#/1",
+    "source_doc": "README.md § Config",
+    "tasks": [
+      "sieve-02"
+    ],
+    "implementation": [
+      "config.go",
+      "sieve.go"
+    ],
+    "verification": [
+      "config_test.go",
+      "errors_test.go"
+    ],
+    "status": "local_evidence"
+  },
+  {
+    "id": "sieve-003",
+    "feature": "Bound requests and require configured input",
+    "phase": "Workflow",
+    "source": "docs/status/project-status.json#/2",
+    "source_doc": "README.md § Library",
+    "tasks": [
+      "sieve-03"
+    ],
+    "implementation": [
+      "middleware.go"
+    ],
+    "verification": [
+      "middleware_test.go"
+    ],
+    "status": "local_evidence"
+  },
+  {
+    "id": "sieve-004",
+    "feature": "Record flagged events and expose logging failures",
+    "phase": "Workflow",
+    "source": "docs/status/project-status.json#/3",
+    "source_doc": "README.md § HTTP sidecar",
+    "tasks": [
+      "sieve-04"
+    ],
+    "implementation": [
+      "flaglog/flaglog.go",
+      "Dockerfile"
+    ],
+    "verification": [
+      "flaglog/read_test.go",
+      "sieve_log_test.go",
+      "scripts/sidecar_smoke.py"
+    ],
+    "status": "local_evidence"
+  },
+  {
+    "id": "sieve-005",
+    "feature": "Serve classification and restrict outbound alerts",
+    "phase": "Workflow",
+    "source": "docs/status/project-status.json#/4",
+    "source_doc": "README.md § HTTP sidecar",
+    "tasks": [
+      "sieve-05"
+    ],
+    "implementation": [
+      "internal/httpapi/server.go",
+      "cmd/sieve/main.go"
+    ],
+    "verification": [
+      "internal/httpapi/concurrent_test.go",
+      "internal/httpapi/routes_test.go",
+      "internal/httpapi/server_test.go",
+      "scripts/sidecar_smoke.py"
+    ],
+    "status": "local_evidence"
+  },
+  {
+    "id": "sieve-006",
+    "feature": "Make fixture results and recovery accessible on phones",
+    "phase": "Workflow",
+    "source": "docs/status/project-status.json#/5",
+    "source_doc": "README.md § Public demo",
+    "tasks": [
+      "sieve-06"
+    ],
+    "implementation": [
+      "internal/httpapi/demo/index.html"
+    ],
+    "verification": [
+      "internal/httpapi/concurrent_test.go",
+      "internal/httpapi/routes_test.go",
+      "internal/httpapi/server_test.go",
+      "scripts/sidecar_smoke.py"
+    ],
+    "status": "local_evidence"
+  },
+  {
+    "id": "sieve-007",
+    "feature": "Verify scan benchmarks and sidecar builds",
+    "phase": "Release",
+    "source": "docs/status/project-status.json#/6",
+    "source_doc": "README.md § CI/CD",
+    "tasks": [
+      "sieve-07"
+    ],
+    "implementation": [
+      "docs/benchmarks.md",
+      ".github/workflows/ci.yml",
+      ".github/workflows/release.yml"
+    ],
+    "verification": [
+      "sieve_bench_test.go",
+      "scripts/verify-release.sh"
+    ],
+    "status": "local_evidence"
+  },
+  {
+    "id": "sieve-008",
+    "feature": "Restore the public site",
+    "phase": "Release",
+    "source": "docs/status/project-status.json#/7",
+    "source_doc": "README.md",
+    "tasks": [
+      "sieve-08"
+    ],
+    "implementation": [
+      "README.md"
+    ],
+    "verification": [
+      "scripts/sidecar_smoke.py"
+    ],
+    "status": "external_required"
+  }
+]

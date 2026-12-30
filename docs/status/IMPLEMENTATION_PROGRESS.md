@@ -14,3 +14,7 @@
 - sieve-08 · 🛑 Broken · Restore the demo rewrite, verify health, safe and blocked fixture responses and confirm durable logging on the chosen host if retention is needed.
 
 The public URL returned DEPLOYMENT_DISABLED. Restore hosting and deploy the reviewed revision, then repeat the public check. See [verification](RELEASE_VERIFICATION.md).
+
+## Latest release evidence
+
+[Production readiness](PRODUCTION_READINESS.md) · [Feature matrix](FEATURE_TEST_MATRIX.md) · [Release checklist](RELEASE_CHECKLIST.md)

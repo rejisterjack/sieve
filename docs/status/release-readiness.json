@@ -1,0 +1,182 @@
+{
+  "product": "sieve",
+  "commit": "69fed46abb4147349e32df9097f4121a7b95c2be",
+  "branch": "dev",
+  "date": "2026-12-30",
+  "mode": "all",
+  "platform": "macOS arm64",
+  "local_result": "passed",
+  "release_decision": "hold",
+  "public_probes": [
+    {
+      "url": "https://sieve.rejisterjack.com/",
+      "utc": "2026-12-30T13:21:58+00:00",
+      "http": 402,
+      "curl_exit": 0,
+      "provider": [
+        "x-vercel-error: DEPLOYMENT_DISABLED"
+      ]
+    }
+  ],
+  "remaining": [
+    "The homepage returned HTTP 402 with DEPLOYMENT_DISABLED. Verify the project restriction with the hosting provider before promotion.",
+    "Confirm the hosted sidecar rewrite and demo, safe and blocked decisions, log retention and webhook behavior. Accuracy on the local corpus does not establish universal classification accuracy.",
+    "Establish the coverage targets for the full product and its critical modules. Complete sustained load, supported-platform and recovery exercises on the release build.",
+    "Confirm CI and deployment provenance at the approved release revision."
+  ],
+  "steps": [
+    {
+      "name": "workflows",
+      "seconds": 0,
+      "exit_code": 0
+    },
+    {
+      "name": "modules",
+      "seconds": 0,
+      "exit_code": 0
+    },
+    {
+      "name": "tidy",
+      "seconds": 0,
+      "exit_code": 0
+    },
+    {
+      "name": "vet",
+      "seconds": 2,
+      "exit_code": 0
+    },
+    {
+      "name": "unit",
+      "seconds": 4,
+      "exit_code": 0
+    },
+    {
+      "name": "static",
+      "seconds": 2,
+      "exit_code": 0
+    },
+    {
+      "name": "race",
+      "seconds": 5,
+      "exit_code": 0
+    },
+    {
+      "name": "check-skips",
+      "seconds": 0,
+      "exit_code": 0
+    },
+    {
+      "name": "coverage",
+      "seconds": 0,
+      "exit_code": 0
+    },
+    {
+      "name": "binary",
+      "seconds": 2,
+      "exit_code": 0
+    },
+    {
+      "name": "sidecar",
+      "seconds": 0,
+      "exit_code": 0
+    },
+    {
+      "name": "demo",
+      "seconds": 2,
+      "exit_code": 0
+    },
+    {
+      "name": "advisory",
+      "seconds": 6,
+      "exit_code": 0
+    },
+    {
+      "name": "sieve_linux_amd64",
+      "seconds": 1,
+      "exit_code": 0
+    },
+    {
+      "name": "sieve_linux_arm64",
+      "seconds": 2,
+      "exit_code": 0
+    },
+    {
+      "name": "sieve_darwin_amd64",
+      "seconds": 1,
+      "exit_code": 0
+    },
+    {
+      "name": "sieve_darwin_arm64",
+      "seconds": 2,
+      "exit_code": 0
+    },
+    {
+      "name": "sieve_windows_amd64.exe",
+      "seconds": 1,
+      "exit_code": 0
+    },
+    {
+      "name": "sieve_windows_arm64.exe",
+      "seconds": 2,
+      "exit_code": 0
+    },
+    {
+      "name": "benchmark",
+      "seconds": 16,
+      "exit_code": 0
+    }
+  ],
+  "step_seconds": 48,
+  "observations": "27 Go top-level tests passed under the race detector, with zero test skips. An independent process submitted 200 requests to the built binary with ten client threads. It confirmed 100 distinct flagged events after shutdown and reopened the log through both CLI output modes.",
+  "test_counts": {
+    "go_top_level_pass_by_package": {
+      "github.com/rejisterjack/sieve": 16,
+      "github.com/rejisterjack/sieve/cmd/sieve": 2,
+      "github.com/rejisterjack/sieve/flaglog": 2,
+      "github.com/rejisterjack/sieve/internal/httpapi": 7
+    },
+    "go_pass_including_subtests": 52,
+    "go_skip": 0
+  },
+  "coverage_percent": {
+    "statements": 85.6,
+    "scope": "Go race profile across all selected packages using `-coverpkg=./...`. Separate subprocesses and browser runs do not contribute."
+  },
+  "performance_note": "",
+  "benchmark_samples_ns": {
+    "BenchmarkScanSafe": [
+      130534.0,
+      181790.0,
+      181450.0
+    ],
+    "BenchmarkScanBlocked": [
+      254653.0,
+      277490.0,
+      285229.0
+    ],
+    "BenchmarkScanScrapedHTML": [
+      1295807.0,
+      959407.0,
+      1440114.0
+    ]
+  },
+  "artifact_sha256": {
+    "sieve": "73470d2cda4c1bb575e98064340adfb9d6ca8ed20c957e0587996d93f91ba08a",
+    "sieve_darwin_amd64": "f628d4a5e435e3f60b807e46c27ba215032110b84084498f8e4cfc0fe1a76f21",
+    "sieve_darwin_arm64": "2d1dfd08dbc2d5470a18d96807edec5717029f7d26f2cb84f6a601f7a98c3f17",
+    "sieve_linux_amd64": "8d7dccc09c8061328f1718006d6d82472b765f40d7394689b54ff5b9384ceec5",
+    "sieve_linux_arm64": "cc1f2d4b030c58c2a02c70fc7ccbb80ace88bb967effa257a38d6ed4075653da",
+    "sieve_windows_amd64.exe": "09b72bf13100cdcdc87eafe8835ea276c4db7f9771ee095e1b2cf694cbc8dc37",
+    "sieve_windows_arm64.exe": "4f61af8cd009026e1a65503b893eff8cb38df199a24847c0351b69b7bf4da003"
+  },
+  "features": {
+    "total": 8,
+    "by_review": {
+      "local_evidence": 7,
+      "external_required": 1
+    }
+  },
+  "task_count": 8,
+  "runner_result_sha256": "b2064a1d133b01f5db8ea5e9115d83cb148dad1fa4d205788f8c339c286eff96",
+  "other_changes_since_run": []
+}
