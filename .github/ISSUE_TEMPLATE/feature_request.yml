@@ -1,0 +1,51 @@
+name: "Feature request"
+description: "Propose an improvement to a Sieve workflow."
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search [existing issues](https://github.com/rejisterjack/sieve/issues) first. This form is public.
+        Omit raw production prompts, customer inputs, log files, callback URLs, authentication headers and proprietary instructions. [Report a vulnerability privately](https://github.com/rejisterjack/sieve/security/advisories/new).
+  - type: dropdown
+    id: area
+    attributes:
+      label: "Affected area"
+      description: "Which part of Sieve is involved?"
+      options:
+        - "Library"
+        - "Middleware"
+        - "HTTP sidecar"
+        - "Custom rules"
+        - "Flag logs"
+        - "Demo UI"
+        - "Other or unsure"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Problem to solve"
+      description: "Who has this problem, and where does the current workflow break down?"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "Proposed behavior"
+      description: "Describe the smallest useful change. A sample command, input and result or short user story helps."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: "How to verify it"
+      description: "Describe an example classification, threshold decision or event you would expect."
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "Alternatives and compatibility"
+      description: "What workaround have you tried? Could this affect existing installations or stored data?"

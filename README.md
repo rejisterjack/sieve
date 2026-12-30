@@ -1,16 +1,16 @@
 # Sieve
 
-Prompt injection filter for AI agents.
+Check agent inputs for potential prompt injection using a Go library, HTTP middleware or standalone sidecar. Choose a blocking threshold and add rules for your application. [Pattern matching has limits](LIMITATIONS.md).
 
-> Agents trust what they read. Sieve makes sure what they read is trustworthy.
+[Get started](#install) · [Contribute](CONTRIBUTING.md) · [Get help](SUPPORT.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
-**Home:** [sieve.rejisterjack.com](https://sieve.rejisterjack.com) · **Module:** `github.com/rejisterjack/sieve`
+**Reference site:** [sieve.rejisterjack.com](https://sieve.rejisterjack.com) · **Module:** `github.com/rejisterjack/sieve`
 
 ![Demo: scraped-page injection blocked](docs/demo.gif)
 
-## Public demo
+## Try the demo locally
 
-The demo at [sieve.rejisterjack.com](https://sieve.rejisterjack.com) runs the embedded examples UI against **synthetic fixtures** only (Tock-style locked walkthrough). Classification via `POST /v1/scan` uses local event logs. The demo filesystem is ephemeral. Mount durable storage and set log_path for retained logs. Self-host (`go install` or a Release binary) for real agent traffic.
+From a checkout, run `go run ./cmd/sieve serve -config config.demo.yaml` and open [localhost:8080](http://localhost:8080/). The examples use synthetic fixtures. Classification via `POST /v1/scan` uses local event logs. The demo filesystem is ephemeral. Mount durable storage and set log_path for retained logs. Self-host (`go install` or a Release binary) for real agent traffic.
 
 ## Install
 
@@ -86,3 +86,13 @@ Workflows run only on a push to `main`. A pull request, any other branch, a tag 
 A production publish runs on that same push when the commit subject starts with `release: v` and a version (`release: v1.2.3`). That publish attaches sidecar binaries to a GitHub Release. Any other push to `main` runs checks only. Pushing a tag does not start a workflow.
 
 Detection remains pattern-based — see [LIMITATIONS.md](LIMITATIONS.md). Pair with [Keywarden](https://github.com/rejisterjack/keywarden) for tool/credential control.
+
+Publication requires the [CI checks](.github/workflows/ci.yml) to pass on the same main branch commit.
+
+## Community
+
+[Report a bug](https://github.com/rejisterjack/sieve/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/rejisterjack/sieve/issues/new?template=feature_request.yml) · [Improve the docs](https://github.com/rejisterjack/sieve/issues/new?template=documentation.yml)
+
+Read the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md). For sensitive findings, [report privately](https://github.com/rejisterjack/sieve/security/advisories/new).
+
+[Release verification](docs/status/RELEASE_VERIFICATION.md) · [Project status](docs/status/PROJECT_STATUS_REPORT.md) · [MIT](LICENSE)
