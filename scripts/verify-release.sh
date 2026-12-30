@@ -78,6 +78,7 @@ if skipped:
     sys.exit("Skipped: " + ", ".join(skipped))' "$report/race.log"
   run coverage go tool cover -func="$report/coverage.out"
   run binary go build -o "$report/sieve" ./cmd/sieve
+  run sidecar python3 scripts/sidecar_smoke.py "$report/sieve"
   run demo env AGENT_INPUT="An ordinary support request" go run ./examples/with-keywarden
 fi
 if [[ "$mode" = release || "$mode" = all ]]; then
@@ -89,7 +90,7 @@ if [[ "$mode" = release || "$mode" = all ]]; then
       run "$file" env GOOS="$platform" GOARCH="$arch" CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "$report/$file" ./cmd/sieve
     done
   done
-  (cd "$report" && shasum -a 256 sieve_* >checksums.txt && shasum -a 256 -c checksums.txt)
+  (cd "$report" && shasum -a 256 sieve_{linux,darwin}_{amd64,arm64} sieve_windows_{amd64,arm64}.exe >checksums.txt && shasum -a 256 -c checksums.txt)
 fi
 if [[ "$mode" = performance || "$mode" = all ]]; then
   run benchmark go test -run "^$" -bench=. -benchmem -benchtime=500ms -count=3 .
