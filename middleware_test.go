@@ -63,3 +63,27 @@ func TestMiddlewarePassesSafeBody(t *testing.T) {
 		t.Fatalf("body restored = %q, want %q", gotBody, body)
 	}
 }
+
+func TestMiddlewareRequiresConfiguredSource(t *testing.T) {
+	s, err := New(Config{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		opts      MiddlewareOptions
+		url, body string
+		status    int
+	}{
+		{MiddlewareOptions{JSONField: "input"}, "/", `{"input":null}`, 400},
+		{MiddlewareOptions{JSONField: "input"}, "/", `{"message":"hi"}`, 400},
+		{MiddlewareOptions{Header: "X-Text"}, "/", "", 400},
+		{MiddlewareOptions{Query: "q"}, "/?q=a&q=b", "", 400},
+		{MiddlewareOptions{}, "/", strings.Repeat("x", MaxRequestBytes+1), 413},
+	} {
+		rec := httptest.NewRecorder()
+		s.Middleware(tc.opts)(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { t.Fatal("unexpected next") })).ServeHTTP(rec, httptest.NewRequest("POST", tc.url, strings.NewReader(tc.body)))
+		if rec.Code != tc.status {
+			t.Fatal(rec.Code)
+		}
+	}
+}

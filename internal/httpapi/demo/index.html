@@ -72,10 +72,14 @@
       font-family: var(--mono);
       font-size: 0.85rem;
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      scroll-margin-top: 4rem;
       min-height: 6rem;
     }
     footer { color: var(--muted); font-size: 0.85rem; margin-top: 2rem; }
-    a { color: var(--accent); }
+    a { color: #8fd4ae; }
+    #back { display: inline-block; margin-top: 0.75rem; }
+    :focus-visible { outline: 2px solid #8fd4ae; outline-offset: 3px; }
   </style>
 </head>
 <body>
@@ -87,7 +91,8 @@
   <main>
     <div class="examples" id="examples">Loading examples…</div>
     <h2 style="font-size:1rem;font-weight:600;margin:1.5rem 0 0.5rem;">Scan result</h2>
-    <div id="result">Select an example above.</div>
+    <div id="result" tabindex="-1" aria-live="polite" aria-label="Scan result">Select an example above.</div>
+    <a href="#examples" id="back">Back to examples</a>
     <footer>
       Library + HTTP sidecar · <a href="https://github.com/rejisterjack/sieve">github.com/rejisterjack/sieve</a>
       · Pair with <a href="https://github.com/rejisterjack/keywarden">Keywarden</a>
@@ -122,11 +127,21 @@
         .replace(/>/g, "&gt;");
     }
 
+    let latestScan = 0;
     async function scan(id) {
+      const scanNumber = ++latestScan;
       resultEl.textContent = "Scanning…";
-      const res = await fetch("/v1/examples/" + encodeURIComponent(id) + "/scan", { method: "POST" });
-      const data = await res.json();
-      resultEl.textContent = JSON.stringify(data, null, 2);
+      try {
+        const res = await fetch("/v1/examples/" + encodeURIComponent(id) + "/scan", { method: "POST" });
+        const data = await res.json();
+        if (scanNumber !== latestScan) return;
+        resultEl.textContent = JSON.stringify(data, null, 2);
+      } catch {
+        if (scanNumber !== latestScan) return;
+        resultEl.textContent = "Scan unavailable. Select an example to try again.";
+      }
+      resultEl.focus({ preventScroll: true });
+      resultEl.scrollIntoView({ block: "start" });
     }
 
     load().catch((e) => {

@@ -1,0 +1,174 @@
+[
+  {
+    "id": "sieve-01",
+    "title": "Classify normalized inputs using built-in and custom rules",
+    "phase": "Core",
+    "app": "Library",
+    "type": "feature",
+    "files": [
+      "sieve.go",
+      "normalize.go",
+      "corpus_test.go",
+      "sieve_test.go"
+    ],
+    "depends_on": [],
+    "acceptance_criteria": [
+      "Check category coverage, normalized matches and safe inputs using the synthetic corpus.",
+      "Pass `go mod verify`, `go vet ./...`, `staticcheck ./...`, `actionlint`, `go test -race -count=1 ./...`, `go build ./cmd/sieve`, `govulncheck ./...`."
+    ],
+    "estimate": "M",
+    "source_feature": "Classify normalized inputs using built-in and custom rules"
+  },
+  {
+    "id": "sieve-02",
+    "title": "Reject invalid rule and threshold configuration",
+    "phase": "Core",
+    "app": "Library",
+    "type": "fix",
+    "files": [
+      "config.go",
+      "config_test.go",
+      "sieve.go"
+    ],
+    "depends_on": [],
+    "acceptance_criteria": [
+      "Reject unknown fields, multiple YAML documents, invalid thresholds and rules.",
+      "Pass `go mod verify`, `go vet ./...`, `staticcheck ./...`, `actionlint`, `go test -race -count=1 ./...`, `go build ./cmd/sieve`, `govulncheck ./...`."
+    ],
+    "estimate": "M",
+    "source_feature": "Reject invalid rule and threshold configuration"
+  },
+  {
+    "id": "sieve-03",
+    "title": "Bound requests and require configured input",
+    "phase": "Workflow",
+    "app": "Middleware",
+    "type": "fix",
+    "files": [
+      "middleware.go",
+      "middleware_test.go"
+    ],
+    "depends_on": [
+      "sieve-01",
+      "sieve-02"
+    ],
+    "acceptance_criteria": [
+      "Reject missing configured input and oversized bodies. Forward valid requests only when allowed.",
+      "Pass `go mod verify`, `go vet ./...`, `staticcheck ./...`, `actionlint`, `go test -race -count=1 ./...`, `go build ./cmd/sieve`, `govulncheck ./...`."
+    ],
+    "estimate": "M",
+    "source_feature": "Bound requests and require configured input"
+  },
+  {
+    "id": "sieve-04",
+    "title": "Record flagged events and expose logging failures",
+    "phase": "Workflow",
+    "app": "Logging",
+    "type": "fix",
+    "files": [
+      "flaglog/flaglog.go",
+      "flaglog/read_test.go",
+      "internal/httpapi/server_test.go",
+      "Dockerfile"
+    ],
+    "depends_on": [
+      "sieve-01",
+      "sieve-02"
+    ],
+    "acceptance_criteria": [
+      "Use private permissions for new files. Return 503 for a required event write failure and verify the nonroot container can append.",
+      "Pass `go mod verify`, `go vet ./...`, `staticcheck ./...`, `actionlint`, `go test -race -count=1 ./...`, `go build ./cmd/sieve`, `govulncheck ./...`."
+    ],
+    "estimate": "M",
+    "source_feature": "Record flagged events and expose logging failures"
+  },
+  {
+    "id": "sieve-05",
+    "title": "Serve classification and restrict outbound alerts",
+    "phase": "Workflow",
+    "app": "Sidecar",
+    "type": "fix",
+    "files": [
+      "internal/httpapi/server.go",
+      "internal/httpapi/server_test.go",
+      "cmd/sieve/main.go"
+    ],
+    "depends_on": [
+      "sieve-03",
+      "sieve-04"
+    ],
+    "acceptance_criteria": [
+      "Check scan statuses, alert thresholds and minimized payloads. Bound concurrent delivery, redirects and shutdown.",
+      "Pass `go mod verify`, `go vet ./...`, `staticcheck ./...`, `actionlint`, `go test -race -count=1 ./...`, `go build ./cmd/sieve`, `govulncheck ./...`."
+    ],
+    "estimate": "M",
+    "source_feature": "Serve classification and restrict outbound alerts"
+  },
+  {
+    "id": "sieve-06",
+    "title": "Make fixture results and recovery accessible on phones",
+    "phase": "Workflow",
+    "app": "Demo",
+    "type": "fix",
+    "files": [
+      "internal/httpapi/demo/index.html",
+      "internal/httpapi/server_test.go"
+    ],
+    "depends_on": [
+      "sieve-05"
+    ],
+    "acceptance_criteria": [
+      "Run 19 examples at three widths, then verify retry and return navigation without overflow.",
+      "Pass `go mod verify`, `go vet ./...`, `staticcheck ./...`, `actionlint`, `go test -race -count=1 ./...`, `go build ./cmd/sieve`, `govulncheck ./...`."
+    ],
+    "estimate": "S",
+    "source_feature": "Make fixture results and recovery accessible on phones"
+  },
+  {
+    "id": "sieve-07",
+    "title": "Verify scan benchmarks and sidecar builds",
+    "phase": "Release",
+    "app": "Packaging",
+    "type": "test",
+    "files": [
+      "sieve_bench_test.go",
+      "docs/benchmarks.md",
+      ".github/workflows/ci.yml",
+      ".github/workflows/release.yml"
+    ],
+    "depends_on": [
+      "sieve-05",
+      "sieve-06"
+    ],
+    "acceptance_criteria": [
+      "Run all three benchmarks, race tests, Docker smoke and six target builds.",
+      "Pass `go mod verify`, `go vet ./...`, `staticcheck ./...`, `actionlint`, `go test -race -count=1 ./...`, `go build ./cmd/sieve`, `govulncheck ./...`."
+    ],
+    "estimate": "M",
+    "source_feature": "Verify scan benchmarks and sidecar builds"
+  },
+  {
+    "id": "sieve-08",
+    "title": "Restore the public site",
+    "phase": "Release",
+    "app": "Hosting",
+    "type": "infra",
+    "files": [
+      "README.md"
+    ],
+    "depends_on": [
+      "sieve-01",
+      "sieve-02",
+      "sieve-03",
+      "sieve-04",
+      "sieve-05",
+      "sieve-06",
+      "sieve-07"
+    ],
+    "acceptance_criteria": [
+      "Restore the demo rewrite, verify health, safe and blocked fixture responses and confirm durable logging on the chosen host if retention is needed."
+    ],
+    "estimate": "M",
+    "source_feature": "Restore the public site"
+  }
+]

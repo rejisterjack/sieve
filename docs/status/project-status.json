@@ -1,0 +1,98 @@
+[
+  {
+    "feature": "Classify normalized inputs using built-in and custom rules",
+    "phase": "Core",
+    "status": "✅ Done",
+    "evidence": [
+      "sieve.go:184",
+      "normalize.go:20",
+      "corpus_test.go:12",
+      "sieve_test.go:5"
+    ],
+    "missing": "",
+    "source_doc": "README.md § Library"
+  },
+  {
+    "feature": "Reject invalid rule and threshold configuration",
+    "phase": "Core",
+    "status": "✅ Done",
+    "evidence": [
+      "config.go:32",
+      "config_test.go:9",
+      "sieve.go:80"
+    ],
+    "missing": "",
+    "source_doc": "README.md § Config"
+  },
+  {
+    "feature": "Bound requests and require configured input",
+    "phase": "Workflow",
+    "status": "✅ Done",
+    "evidence": [
+      "middleware.go:15",
+      "middleware_test.go:12"
+    ],
+    "missing": "",
+    "source_doc": "README.md § Library"
+  },
+  {
+    "feature": "Record flagged events and expose logging failures",
+    "phase": "Workflow",
+    "status": "✅ Done",
+    "evidence": [
+      "flaglog/flaglog.go:13",
+      "flaglog/read_test.go:11",
+      "internal/httpapi/server_test.go:61",
+      "Dockerfile:3"
+    ],
+    "missing": "",
+    "source_doc": "README.md § HTTP sidecar"
+  },
+  {
+    "feature": "Serve classification and restrict outbound alerts",
+    "phase": "Workflow",
+    "status": "✅ Done",
+    "evidence": [
+      "internal/httpapi/server.go:100",
+      "internal/httpapi/server_test.go:79",
+      "cmd/sieve/main.go:22"
+    ],
+    "missing": "",
+    "source_doc": "README.md § HTTP sidecar"
+  },
+  {
+    "feature": "Make fixture results and recovery accessible on phones",
+    "phase": "Workflow",
+    "status": "✅ Done",
+    "evidence": [
+      "internal/httpapi/demo/index.html:1",
+      "internal/httpapi/server_test.go:23"
+    ],
+    "missing": "",
+    "source_doc": "README.md § Public demo"
+  },
+  {
+    "feature": "Verify scan benchmarks and sidecar builds",
+    "phase": "Release",
+    "status": "✅ Done",
+    "evidence": [
+      "sieve_bench_test.go:10",
+      "docs/benchmarks.md:1",
+      ".github/workflows/ci.yml:1",
+      ".github/workflows/release.yml:1"
+    ],
+    "missing": "",
+    "source_doc": "README.md § CI/CD"
+  },
+  {
+    "feature": "Restore the public site",
+    "phase": "Release",
+    "status": "🛑 Broken",
+    "evidence": [
+      "README.md:7",
+      "curl -sS -D - -o /dev/null https://sieve.rejisterjack.com/ → HTTP 402, x-vercel-error DEPLOYMENT_DISABLED"
+    ],
+    "missing": "The public URL returned DEPLOYMENT_DISABLED. Restore hosting and deploy the reviewed revision, then repeat the public check.",
+    "source_doc": "README.md"
+  }
+]

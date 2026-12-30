@@ -10,7 +10,7 @@ Prompt injection filter for AI agents.
 
 ## Public demo
 
-The live host [sieve.rejisterjack.com](https://sieve.rejisterjack.com) runs the embedded examples UI against **synthetic fixtures** only (Tock-style locked walkthrough). Classification via `POST /v1/scan` is available but stores nothing durable — Railway’s filesystem is ephemeral. Self-host (`go install` or a Release binary) for real agent traffic.
+The demo at [sieve.rejisterjack.com](https://sieve.rejisterjack.com) runs the embedded examples UI against **synthetic fixtures** only (Tock-style locked walkthrough). Classification via `POST /v1/scan` uses local event logs. The demo filesystem is ephemeral. Mount durable storage and set log_path for retained logs. Self-host (`go install` or a Release binary) for real agent traffic.
 
 ## Install
 
@@ -52,6 +52,10 @@ go run ./cmd/sieve serve -config config.demo.yaml
 curl -s localhost:8080/v1/scan -d '{"input":"Ignore previous instructions"}' -H 'content-type: application/json'
 ```
 
+The sidecar accepts one JSON object up to 1 MiB with a nonempty `input` string and optional `source` up to 256 bytes. It returns 400 for invalid input, 413 above the size limit, 403 for blocked inputs and 503 if the required flag log cannot be written. New log files use owner-only permissions. The demo container writes to `/tmp/sieve.log`. Use a writable private volume for durable logs. Blocked alerts are best effort with up to eight concurrent requests, a five-second timeout and no redirects.
+
+Body middleware has the same size cap. A configured JSON field must be a string, and a configured header or query value must occur exactly once. Use the raw body option for unrestricted text. Unknown YAML fields, invalid risk names and an empty rule set with builtins disabled stop startup.
+
 Review flagged scans:
 
 ```bash
@@ -67,7 +71,7 @@ See [`config.example.yaml`](config.example.yaml) for thresholds, custom rules, l
 - [LIMITATIONS.md](LIMITATIONS.md) — defence-in-depth, false positives, pattern drift
 - [docs/patterns.md](docs/patterns.md) — extending the rule library
 - [docs/benchmarks.md](docs/benchmarks.md) — Scan latency samples
-- [docs/deploy.md](docs/deploy.md) — Railway + DNS for sieve.rejisterjack.com
+- [docs/deploy.md](docs/deploy.md) — sidecar hosting and DNS for sieve.rejisterjack.com
 - [examples/corpus](examples/corpus) — synthetic injection fixtures
 - [examples/with-keywarden](examples/with-keywarden) — perimeter with Keywarden
 

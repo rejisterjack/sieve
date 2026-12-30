@@ -1,7 +1,9 @@
 package sieve
 
 import (
+	"fmt"
 	"regexp"
+	"strings"
 	"sync"
 )
 
@@ -44,9 +46,9 @@ type FlagLogger interface {
 
 // Config controls scan behavior.
 type Config struct {
-	BlockOn        Risk       // inputs at or above this risk are blocked (default: blocked)
-	IncludeInput   bool       // echo the input back in Result
-	CustomRules    []Rule     // appended to the built-in library
+	BlockOn        Risk   // inputs at or above this risk are blocked (default: blocked)
+	IncludeInput   bool   // echo the input back in Result
+	CustomRules    []Rule // appended to the built-in library
 	DisableBuiltin bool
 	Logger         FlagLogger // optional; Write is called for suspicious/blocked results
 }
@@ -62,6 +64,12 @@ type Sieve struct {
 func New(cfg Config) (*Sieve, error) {
 	if cfg.BlockOn == "" {
 		cfg.BlockOn = RiskBlocked
+	}
+	if cfg.BlockOn != RiskSuspicious && cfg.BlockOn != RiskBlocked && cfg.BlockOn != RiskSafe {
+		return nil, fmt.Errorf("invalid block_on threshold")
+	}
+	if cfg.DisableBuiltin && len(cfg.CustomRules) == 0 {
+		return nil, fmt.Errorf("configure at least one rule when builtins are disabled")
 	}
 	s := &Sieve{cfg: cfg}
 	var rules []Rule
@@ -133,6 +141,12 @@ func riskRank(r Risk) int {
 func compileRules(rules []Rule) ([]Rule, error) {
 	out := make([]Rule, 0, len(rules))
 	for _, rule := range rules {
+		if strings.TrimSpace(rule.Category) == "" || strings.TrimSpace(rule.Pattern) == "" {
+			return nil, fmt.Errorf("rule needs a category and pattern")
+		}
+		if rule.Risk != "" && rule.Risk != RiskSuspicious && rule.Risk != RiskBlocked {
+			return nil, fmt.Errorf("rule %q has unknown risk", rule.Category)
+		}
 		re, err := regexp.Compile("(?i)" + rule.Pattern)
 		if err != nil {
 			return nil, err

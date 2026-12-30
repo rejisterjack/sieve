@@ -3,9 +3,14 @@ package sieve
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"io"
 	"net/http"
 )
+
+// MaxRequestBytes bounds requests handled by the sidecar and body middleware.
+const MaxRequestBytes = 1 << 20
 
 // MiddlewareOptions configures how Middleware extracts text to scan.
 type MiddlewareOptions struct {
@@ -25,9 +30,17 @@ type MiddlewareOptions struct {
 func (s *Sieve) Middleware(opts MiddlewareOptions) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if opts.Header == "" && opts.Query == "" {
+				r.Body = http.MaxBytesReader(w, r.Body, MaxRequestBytes)
+			}
 			input, body, err := extractInput(r, opts)
 			if err != nil {
-				writeMWJSON(w, http.StatusBadRequest, map[string]any{
+				status := http.StatusBadRequest
+				var tooLarge *http.MaxBytesError
+				if errors.As(err, &tooLarge) {
+					status = http.StatusRequestEntityTooLarge
+				}
+				writeMWJSON(w, status, map[string]any{
 					"ok":    false,
 					"error": err.Error(),
 				})
@@ -58,10 +71,10 @@ func (s *Sieve) Middleware(opts MiddlewareOptions) func(http.Handler) http.Handl
 
 func extractInput(r *http.Request, opts MiddlewareOptions) (string, []byte, error) {
 	if opts.Header != "" {
-		return r.Header.Get(opts.Header), nil, nil
+		return singleValue(r.Header.Values(opts.Header))
 	}
 	if opts.Query != "" {
-		return r.URL.Query().Get(opts.Query), nil, nil
+		return singleValue(r.URL.Query()[opts.Query])
 	}
 
 	body, err := io.ReadAll(r.Body)
@@ -75,7 +88,10 @@ func extractInput(r *http.Request, opts MiddlewareOptions) (string, []byte, erro
 		if err := json.Unmarshal(body, &m); err != nil {
 			return "", body, err
 		}
-		v, _ := m[opts.JSONField].(string)
+		v, ok := m[opts.JSONField].(string)
+		if !ok {
+			return "", body, fmt.Errorf("expected a string field")
+		}
 		return v, body, nil
 	}
 	return string(body), body, nil
@@ -85,4 +101,11 @@ func writeMWJSON(w http.ResponseWriter, status int, body map[string]any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(body)
+}
+
+func singleValue(values []string) (string, []byte, error) {
+	if len(values) != 1 {
+		return "", nil, fmt.Errorf("expected one input value")
+	}
+	return values[0], nil, nil
 }

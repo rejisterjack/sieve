@@ -3,8 +3,10 @@ package httpapi
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"io/fs"
+	"log"
 	"net/http"
 	"time"
 
@@ -19,11 +21,12 @@ type Server struct {
 	Log        *flaglog.Logger
 	WebhookURL string
 	Mux        *http.ServeMux
+	alerts     chan struct{}
 }
 
 // New wires routes onto a ServeMux.
 func New(s *sieve.Sieve, log *flaglog.Logger, webhookURL string) *Server {
-	srv := &Server{Sieve: s, Log: log, WebhookURL: webhookURL, Mux: http.NewServeMux()}
+	srv := &Server{Sieve: s, Log: log, WebhookURL: webhookURL, Mux: http.NewServeMux(), alerts: make(chan struct{}, 8)}
 	srv.Mux.HandleFunc("GET /healthz", srv.healthz)
 	srv.Mux.HandleFunc("POST /v1/scan", srv.scan)
 	srv.Mux.HandleFunc("GET /v1/examples", srv.listExamples)
@@ -64,8 +67,30 @@ type scanResponse struct {
 
 func (s *Server) scan(w http.ResponseWriter, r *http.Request) {
 	var req scanRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	r.Body = http.MaxBytesReader(w, r.Body, sieve.MaxRequestBytes)
+	dec := json.NewDecoder(r.Body)
+	dec.DisallowUnknownFields()
+	err := dec.Decode(&req)
+	if err == nil {
+		var extra any
+		if e := dec.Decode(&extra); e != io.EOF {
+			err = errors.New("trailing data")
+			if e != nil {
+				err = e
+			}
+		}
+	}
+	var large *http.MaxBytesError
+	if errors.As(err, &large) {
+		writeJSON(w, http.StatusRequestEntityTooLarge, scanResponse{Error: "request exceeds 1 MiB"})
+		return
+	}
+	if err != nil {
 		writeJSON(w, http.StatusBadRequest, scanResponse{OK: false, Error: "invalid json"})
+		return
+	}
+	if len(req.Source) > 256 {
+		writeJSON(w, http.StatusBadRequest, scanResponse{Error: "source exceeds 256 bytes"})
 		return
 	}
 	if req.Input == "" {
@@ -107,12 +132,21 @@ func (s *Server) scanExample(w http.ResponseWriter, r *http.Request) {
 func (s *Server) writeScan(w http.ResponseWriter, input, source, id, expect string) {
 	result := s.Sieve.ScanWithSource(input, source)
 	if s.Log != nil {
-		_ = s.Log.Write(result, source)
+		if err := s.Log.Write(result, source); err != nil {
+			log.Print("sieve: flag log write failed")
+			writeJSON(w, http.StatusServiceUnavailable, scanResponse{Risk: result.Risk, Error: "flag log unavailable", ID: id, Expect: expect})
+			return
+		}
 	}
 
 	if s.Sieve.ShouldBlock(result) {
 		if s.WebhookURL != "" {
-			go notifyWebhook(s.WebhookURL, result, source)
+			select {
+			case s.alerts <- struct{}{}:
+				go func() { defer func() { <-s.alerts }(); notifyWebhook(s.WebhookURL, result, source) }()
+			default:
+				log.Print("sieve: alert queue full")
+			}
 		}
 		writeJSON(w, http.StatusForbidden, scanResponse{
 			OK:      false,
@@ -150,11 +184,15 @@ func notifyWebhook(url string, result sieve.Result, source string) {
 	if err != nil {
 		return
 	}
-	client := &http.Client{Timeout: 5 * time.Second}
+	client := &http.Client{Timeout: 5 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	resp, err := client.Post(url, "application/json", bytes.NewReader(payload))
 	if err != nil {
+		log.Print("sieve: alert delivery failed")
 		return
 	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		log.Printf("sieve: alert returned HTTP %d", resp.StatusCode)
+	}
 	defer resp.Body.Close()
-	_, _ = io.Copy(io.Discard, resp.Body)
+	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
 }

@@ -1,13 +1,18 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
 	"sort"
+	"syscall"
+	"time"
 
 	"github.com/rejisterjack/sieve"
 	"github.com/rejisterjack/sieve/flaglog"
@@ -57,9 +62,23 @@ func serveCmd(args []string) {
 	srv := httpapi.New(engine, logger, fileCfg.WebhookURL)
 
 	fmt.Fprintf(os.Stderr, "sieve listening on %s\n", fileCfg.ListenAddr)
-	if err := http.ListenAndServe(fileCfg.ListenAddr, srv.Mux); err != nil {
+	server := &http.Server{Addr: fileCfg.ListenAddr, Handler: srv.Mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	closed := make(chan struct{})
+	go func() {
+		defer close(closed)
+		<-ctx.Done()
+		timeout, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := server.Shutdown(timeout); err != nil {
+			log.Print(err)
+		}
+	}()
+	if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)
 	}
+	<-closed
 }
 
 func logsCmd(args []string) {
@@ -71,6 +90,9 @@ func logsCmd(args []string) {
 	summary := fs.Bool("summary", false, "print counts by risk and category")
 	_ = fs.Parse(args)
 
+	if *limit < 0 || (*risk != "" && *risk != string(sieve.RiskSuspicious) && *risk != string(sieve.RiskBlocked)) {
+		log.Fatal("invalid risk or limit")
+	}
 	entries, err := flaglog.ReadEntries(*path)
 	if err != nil {
 		log.Fatalf("read log: %v", err)

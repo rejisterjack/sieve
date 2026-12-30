@@ -1,7 +1,10 @@
 package sieve
 
 import (
+	"bytes"
 	"fmt"
+	"io"
+	"net/url"
 	"os"
 	"strings"
 
@@ -10,13 +13,13 @@ import (
 
 // FileConfig is the YAML shape loaded from disk for the sidecar and library users.
 type FileConfig struct {
-	BlockOn        string       `yaml:"block_on"`
-	IncludeInput   bool         `yaml:"include_input"`
-	DisableBuiltin bool         `yaml:"disable_builtin"`
-	LogPath        string       `yaml:"log_path"`
-	WebhookURL     string       `yaml:"webhook_url"`
-	ListenAddr     string       `yaml:"listen_addr"`
-	Rules          []FileRule   `yaml:"rules"`
+	BlockOn        string     `yaml:"block_on"`
+	IncludeInput   bool       `yaml:"include_input"`
+	DisableBuiltin bool       `yaml:"disable_builtin"`
+	LogPath        string     `yaml:"log_path"`
+	WebhookURL     string     `yaml:"webhook_url"`
+	ListenAddr     string     `yaml:"listen_addr"`
+	Rules          []FileRule `yaml:"rules"`
 }
 
 // FileRule is a custom detection rule from YAML.
@@ -33,8 +36,20 @@ func LoadFile(path string) (FileConfig, error) {
 		return FileConfig{}, err
 	}
 	var cfg FileConfig
-	if err := yaml.Unmarshal(data, &cfg); err != nil {
+	dec := yaml.NewDecoder(bytes.NewReader(data))
+	dec.KnownFields(true)
+	if err := dec.Decode(&cfg); err != nil && err != io.EOF {
 		return FileConfig{}, fmt.Errorf("parse config: %w", err)
+	}
+	var extra any
+	if err := dec.Decode(&extra); err != io.EOF {
+		return FileConfig{}, fmt.Errorf("expected a single YAML document")
+	}
+	if cfg.WebhookURL != "" {
+		u, err := url.Parse(cfg.WebhookURL)
+		if err != nil || u.Hostname() == "" || (u.Scheme != "https" && u.Scheme != "http") || u.User != nil || u.Fragment != "" {
+			return FileConfig{}, fmt.Errorf("invalid webhook_url")
+		}
 	}
 	cfg.ListenAddr = resolveListenAddr(cfg.ListenAddr)
 	if cfg.BlockOn == "" {

@@ -31,7 +31,7 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Test
-        run: go test ./...
+        run: go vet ./... && go test -race ./...
       - name: Build binaries
         run: |
           mkdir -p dist
